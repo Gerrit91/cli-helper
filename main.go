@@ -41,6 +41,7 @@ func main() {
 					viper.GetString("context"),
 					viper.GetString("namespace"),
 					secretName,
+					viper.GetString("key"),
 					viper.GetBool("entire-secret"),
 				)
 			},
@@ -140,6 +141,7 @@ func main() {
 
 	decodeSecretCmd.Flags().String("context", "", "the kubeconfig context")
 	decodeSecretCmd.Flags().StringP("namespace", "n", "", "the namespace of the secret")
+	decodeSecretCmd.Flags().StringP("key", "k", "", "prints out only the given key in the secret data")
 	decodeSecretCmd.Flags().Bool("entire-secret", false, "prints out the entire secret instead of the data section only")
 	must(decodeSecretCmd.RegisterFlagCompletionFunc("context", contextCompletion))
 	must(decodeSecretCmd.RegisterFlagCompletionFunc("namespace", namespaceCompletion))

@@ -12,7 +12,7 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
-func DecodeSecret(ctx context.Context, context, namespace, name string, entireSecret bool) error {
+func DecodeSecret(ctx context.Context, context, namespace, name, key string, entireSecret bool) error {
 	var raw []byte
 
 	if name != "" {
@@ -62,10 +62,19 @@ func DecodeSecret(ctx context.Context, context, namespace, name string, entireSe
 		return fmt.Errorf("secret does not contain data field")
 	}
 
-	d := data.(map[string]any)
-	for k, v := range d {
-		v := v.(string)
+	rawData, err := yaml.Marshal(data)
+	if err != nil {
+		return err
+	}
 
+	d := map[string]string{}
+
+	err = yaml.Unmarshal(rawData, &d)
+	if err != nil {
+		return err
+	}
+
+	for k, v := range d {
 		value, err := base64.StdEncoding.DecodeString(v)
 		if err != nil {
 			return err
@@ -84,9 +93,20 @@ func DecodeSecret(ctx context.Context, context, namespace, name string, entireSe
 			return err
 		}
 	} else {
-		output, err = yaml.Marshal(d)
-		if err != nil {
-			return err
+		if key != "" {
+			value, ok := d[key]
+			if !ok {
+				return fmt.Errorf("secret does not contain key %q", key)
+			}
+
+			fmt.Printf("%s\n", strings.TrimSpace(value))
+
+			return nil
+		} else {
+			output, err = yaml.Marshal(d)
+			if err != nil {
+				return err
+			}
 		}
 	}
 
